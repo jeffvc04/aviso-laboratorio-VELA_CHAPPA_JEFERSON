@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "pe.edu.pam.jeffvc04.pushlab",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +22,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "de6c3b93-98bf-4d28-9662-103e110f605c"
+      }
+    },
+    "owner": "jeffvc04"
   }
 }

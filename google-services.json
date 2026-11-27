@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "788763656221",
+    "project_id": "pam-push-vela-chappa-jeferson",
+    "storage_bucket": "pam-push-vela-chappa-jeferson.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788763656221:android:5d381900b1f84464c706f4",
+        "android_client_info": {
+          "package_name": "pe.edu.pam.jeffvc04.pushlab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy0x_ZdZK_4l7zIGC8ooNXfEoAvMZEyP0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

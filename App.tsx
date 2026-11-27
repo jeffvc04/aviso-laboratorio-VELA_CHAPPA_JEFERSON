@@ -1,11 +1,19 @@
+import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   ensureNotificationPermission,
   showLocalNotification,
 } from './src/notifications/localNotifications';
+import {
+  getExpoPushToken,
+  sendRemoteNotification,
+} from './src/notifications/remoteNotifications';
 
 export default function App() {
-  const handleNotify = async () => {
+  const [pushToken, setPushToken] = useState<string | null>(null);
+  const [sendingRemote, setSendingRemote] = useState(false);
+
+  const handleLocalNotify = async () => {
     try {
       const allowed = await ensureNotificationPermission();
       if (!allowed) {
@@ -18,7 +26,26 @@ export default function App() {
 
       await showLocalNotification();
     } catch (error) {
-      Alert.alert('Error', 'No se pudo preparar la notificación.');
+      Alert.alert('Error', 'No se pudo preparar la notificación local.');
+    }
+  };
+
+  const handleRemoteNotify = async () => {
+    try {
+      setSendingRemote(true);
+      const token = await getExpoPushToken();
+      setPushToken(token);
+      console.log('Expo Push Token:', token);
+
+      await sendRemoteNotification();
+      Alert.alert('Enviado', 'La notificación remota fue solicitada al servidor.');
+    } catch (error: any) {
+      const detail =
+        error instanceof Error ? error.message : JSON.stringify(error);
+      console.error('Remote error:', error);
+      Alert.alert('Error remoto', detail || 'Error desconocido');
+    } finally {
+      setSendingRemote(false);
     }
   };
 
@@ -26,11 +53,32 @@ export default function App() {
     <View style={styles.container}>
       <Text style={styles.title}>Laboratorio de avisos</Text>
       <Text style={styles.description}>
-        Pulsa el botón para probar una notificación.
+        Pulsa un botón para probar notificaciones locales o remotas (FCM V1).
       </Text>
-      <Pressable style={styles.button} onPress={handleNotify}>
-        <Text style={styles.buttonText}>Enviar notificación</Text>
+
+      <Pressable style={styles.button} onPress={handleLocalNotify}>
+        <Text style={styles.buttonText}>Enviar notificación local</Text>
       </Pressable>
+
+      <Pressable
+        style={[
+          styles.button,
+          styles.remoteButton,
+          sendingRemote && styles.disabled,
+        ]}
+        onPress={handleRemoteNotify}
+        disabled={sendingRemote}
+      >
+        <Text style={styles.buttonText}>
+          {sendingRemote ? 'Enviando remota...' : 'Enviar notificación remota'}
+        </Text>
+      </Pressable>
+
+      {pushToken && (
+        <Text style={styles.tokenText} selectable>
+          Token: {pushToken}
+        </Text>
+      )}
     </View>
   );
 }
@@ -44,6 +92,26 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 25, fontWeight: 'bold', marginBottom: 12 },
   description: { textAlign: 'center', marginBottom: 24 },
-  button: { backgroundColor: '#087f8c', padding: 16, borderRadius: 12 },
-  buttonText: { color: 'white', fontWeight: 'bold' },
+  button: {
+    backgroundColor: '#087f8c',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  remoteButton: {
+    backgroundColor: '#1b4965',
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+  buttonText: { color: 'white', fontWeight: 'bold', fontSize: 15 },
+  tokenText: {
+    marginTop: 16,
+    fontSize: 12,
+    color: '#444',
+    textAlign: 'center',
+  },
 });
